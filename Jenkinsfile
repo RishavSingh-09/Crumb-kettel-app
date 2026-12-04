@@ -43,8 +43,8 @@ pipeline {
       steps {
         script { mark('Build images') }
         sh '''
-          docker build --platform linux/amd64 -t $REGISTRY/crumb/backend:$GIT_SHA backend
-          docker build --platform linux/amd64 -t $REGISTRY/crumb/frontend:$GIT_SHA frontend
+          docker build --pull --platform linux/amd64 -t $REGISTRY/crumb/backend:$GIT_SHA backend
+          docker build --pull --platform linux/amd64 -t $REGISTRY/crumb/frontend:$GIT_SHA frontend
         '''
       }
     }
