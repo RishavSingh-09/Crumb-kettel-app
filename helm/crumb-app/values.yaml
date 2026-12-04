@@ -1,0 +1,60 @@
+aws:
+  accountId: ""
+  region: us-east-1
+
+registry: ""
+imageTag: ""
+cdnUrl: ""
+
+secretStore:
+  name: aws-secrets-manager
+
+secrets:
+  databaseSecretName: crumb/dev/dbbb
+  strapiSecretName: crumb/dev/strapii
+  kubernetesSecretName: crumb-secrets
+  refreshInterval: 1h
+
+strapi:
+  roleName: crumb-dev-strapi
+
+media:
+  bucketName: crumb-bucket-aws
+
+backend:
+  port: 1337
+  runAsUser: 1000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+frontend:
+  port: 3000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 3
+  targetProcessorPercent: 70
+
+ingress:
+  className: nginx
+  backendPaths:
+    - /api
+    - /admin
+    - /content-manager
+    - /content-type-builder
+    - /upload
+    - /uploads
+    - /users-permissions
+    - /i18n
+    - /email
+    - /_health

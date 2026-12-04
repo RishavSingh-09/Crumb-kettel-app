@@ -1,0 +1,47 @@
+{{- if eq (.Values.imageTag | toString) "latest" }}
+{{- fail "imageTag must not be latest. Use a unique tag." }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: frontend
+spec:
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      serviceAccountName: frontend
+      containers:
+        - name: frontend
+          image: "{{ required "Pass --set registry=..." .Values.registry }}/crumb/frontend:{{ required "Pass --set imageTag=..." .Values.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.frontend.port }}
+          env:
+            - name: STRAPI_URL
+              value: "http://backend:{{ .Values.backend.port }}"
+            - name: PORT
+              value: {{ .Values.frontend.port | quote }}
+            - name: HOSTNAME
+              value: "0.0.0.0"
+          resources:
+{{ toYaml .Values.frontend.resources | indent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: {{ .Release.Namespace }}
+spec:
+  type: ClusterIP
+  selector:
+    app: frontend
+  ports:
+    - port: {{ .Values.frontend.port }}
+      targetPort: {{ .Values.frontend.port }}

@@ -1,0 +1,18 @@
+{
+  "kind": "collectionType",
+  "collectionName": "menu_items",
+  "info": { "singularName": "menu-item", "pluralName": "menu-items", "displayName": "Menu Item" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "description": { "type": "text" },
+    "price": { "type": "decimal", "required": true },
+    "emoji": { "type": "string" },
+    "image": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "vegan": { "type": "boolean", "default": false },
+    "popular": { "type": "boolean", "default": false },
+    "available": { "type": "boolean", "default": true },
+    "prepMinutes": { "type": "integer", "default": 5 },
+    "category": { "type": "relation", "relation": "manyToOne", "target": "api::category.category", "inversedBy": "items" }
+  }
+}

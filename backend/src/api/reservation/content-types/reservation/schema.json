@@ -1,0 +1,14 @@
+{
+  "kind": "collectionType",
+  "collectionName": "reservations",
+  "info": { "singularName": "reservation", "pluralName": "reservations", "displayName": "Reservation" },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "phone": { "type": "string", "required": true },
+    "date": { "type": "datetime", "required": true },
+    "guests": { "type": "integer", "required": true },
+    "notes": { "type": "text" },
+    "status": { "type": "enumeration", "enum": ["pending", "confirmed", "cancelled"], "default": "pending" }
+  }
+}

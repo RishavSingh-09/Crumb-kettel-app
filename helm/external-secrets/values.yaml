@@ -1,0 +1,6 @@
+installCRDs: true
+serviceAccount:
+  create: true
+  name: external-secrets
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::728144388060:role/crumb-dev-eso

@@ -1,0 +1,16 @@
+{
+  "kind": "collectionType",
+  "collectionName": "orders",
+  "info": { "singularName": "order", "pluralName": "orders", "displayName": "Order" },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "code": { "type": "string", "unique": true },
+    "customerName": { "type": "string", "required": true },
+    "phone": { "type": "string" },
+    "notes": { "type": "text" },
+    "type": { "type": "enumeration", "enum": ["pickup", "delivery"], "default": "pickup" },
+    "items": { "type": "json" },
+    "total": { "type": "decimal" },
+    "status": { "type": "enumeration", "enum": ["received", "preparing", "ready", "completed", "cancelled"], "default": "received" }
+  }
+}
