@@ -8,6 +8,7 @@ cdnUrl: ""
 
 secretStore:
   name: aws-secrets-manager
+  create: true
 
 secrets:
   databaseSecretName: crumb/dev/dbbb
