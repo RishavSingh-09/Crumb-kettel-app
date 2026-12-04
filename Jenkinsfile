@@ -65,7 +65,17 @@ pipeline {
         script { mark('Scan gate') }
         sh '''
           for repo in backend frontend; do
-            aws ecr wait image-scan-complete --repository-name crumb/$repo --image-id imageTag=$GIT_SHA --region $AWS_REGION
+            echo "Waiting for the scan of crumb/$repo:$GIT_SHA"
+            status="PENDING"
+            for i in $(seq 1 30); do
+              status=$(aws ecr describe-image-scan-findings --repository-name crumb/$repo --image-id imageTag=$GIT_SHA --region $AWS_REGION --query 'imageScanStatus.status' --output text 2>/dev/null || echo "PENDING")
+              if [ "$status" != "PENDING" ] && [ "$status" != "IN_PROGRESS" ]; then break; fi
+              sleep 10
+            done
+            if [ "$status" != "COMPLETE" ]; then
+              echo "Scan of crumb/$repo did not complete (status: $status)."
+              exit 1
+            fi
             CRITICAL=$(aws ecr describe-image-scan-findings --repository-name crumb/$repo --image-id imageTag=$GIT_SHA --region $AWS_REGION --query 'imageScanFindings.findingSeverityCounts.CRITICAL' --output text)
             HIGH=$(aws ecr describe-image-scan-findings --repository-name crumb/$repo --image-id imageTag=$GIT_SHA --region $AWS_REGION --query 'imageScanFindings.findingSeverityCounts.HIGH' --output text)
             [ "$CRITICAL" = "None" ] && CRITICAL=0
@@ -119,6 +129,7 @@ pipeline {
     always {
       sh 'docker rmi $REGISTRY/crumb/backend:$GIT_SHA $REGISTRY/crumb/frontend:$GIT_SHA || true'
       sh 'docker image prune -f || true'
+      sh 'docker logout $REGISTRY || true'
     }
     failure { echo "BUILD FAILED in stage: ${env.CURRENT_STAGE}" }
     success { echo "Build ${env.GIT_SHA} succeeded" }
